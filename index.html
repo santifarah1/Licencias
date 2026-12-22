@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Política de contenido: el navegador sólo ejecuta el script de esta página (su huella) y el de Firebase.
      Si cambiás el script, corré `npm run csp` para actualizar la huella; la prueba csp.test.mjs avisa si te olvidaste. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-YJZPZPVMidLVB8jW/DcHNrwRfUMmt0JlVCWznFonkpI=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9099 http://127.0.0.1:8080 http://localhost:9099 http://localhost:8080; frame-src https://licencias-esrn.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Xnj7nwABGWZDegIxGYroNXuV16emDXRH22Tx4oOPPy8=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9099 http://127.0.0.1:8080 http://localhost:9099 http://localhost:8080; frame-src https://licencias-esrn.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Licencias ESRN Rural Virtual</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffffff'/%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='none' stroke='%23d8d4c8'/%3E%3Cg font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='14.5' text-anchor='middle' letter-spacing='-.6'%3E%3Ctext x='16' y='14.6' fill='%235e9b1c'%3EES%3C/text%3E%3Ctext x='16' y='28.4' fill='%233181d3'%3ERN%3C/text%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -1749,7 +1749,7 @@ function vistaAgentes(ctx) {
         <button data-act="filtro-reg" data-v="3487" aria-pressed="${ui.filtroReg === '3487'}">PSA</button></div>
       <label class="check"><input type="checkbox" data-on="ver-inactivos" ${ui.verInactivos ? 'checked' : ''}> Mostrar dados de baja</label>
       <span class="spacer"></span>
-      <div class="datenav"><span class="small muted">Año</span><button class="iconbtn" data-act="anio" data-n="-1">${ico('izq')}</button><b class="num">${ui.anio}</b><button class="iconbtn" data-act="anio" data-n="1">${ico('der')}</button></div>
+      <div class="datenav"><span class="small muted">Año</span><button class="iconbtn" data-act="anio" data-n="-1" aria-label="Año anterior">${ico('izq')}</button><b class="num">${ui.anio}</b><button class="iconbtn" data-act="anio" data-n="1" aria-label="Año siguiente">${ico('der')}</button></div>
     </div>
     <div class="card card-b flush" id="lista-agentes">${listaAgentes(ctx)}</div></div>`;
 }
@@ -2012,7 +2012,8 @@ function datosReporte(ctx) {
   return { lista, porAgente, clase: art ? 0 : clase, corteClase };
 }
 function csv(filas) {
-  const q = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  // Un texto que empieza con = + - @ Excel lo toma como fórmula: se le antepone ' para que quede como texto
+  const q = v => { let s = String(v ?? ''); if (typeof v === 'string' && s.length > 1 && /^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = "'" + s; return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return '﻿' + filas.map(f => f.map(q).join(';')).join('\r\n');
 }
 
@@ -2076,16 +2077,16 @@ function ajustesCalendario(ctx) {
         <span>Contar feriados, asuetos y días no laborables como días hábiles<br><span class="small muted">Desmarcado (recomendado): los días hábiles son de lunes a viernes sin contar estos días.</span></span></label>
     </div>
     ${cardCiclo(y)}
-    <section class="card"><div class="card-h"><h2>Calendario ${y}</h2><button class="iconbtn" data-act="cal-anio" data-n="-1">${ico('izq')}</button><button class="iconbtn" data-act="cal-anio" data-n="1">${ico('der')}</button><span class="spacer"></span><span class="small muted">${plural(dias.length, 'día')}</span></div>
+    <section class="card"><div class="card-h"><h2>Calendario ${y}</h2><button class="iconbtn" data-act="cal-anio" data-n="-1" aria-label="Año anterior">${ico('izq')}</button><button class="iconbtn" data-act="cal-anio" data-n="1" aria-label="Año siguiente">${ico('der')}</button><span class="spacer"></span><span class="small muted">${plural(dias.length, 'día')}</span></div>
       ${modoLectura ? '' : `<div class="card-b"><form class="row" data-form="cal-nuevo">
-        <input type="date" class="in w-auto" name="fecha" required min="${y}-01-01" max="${y}-12-31">
-        <select class="in w-auto" name="tipo">${Object.entries(TIPOS_DIA).map(([k, v]) => `<option value="${esc(k)}">${v}</option>`).join('')}</select>
+        <input type="date" class="in w-auto" name="fecha" aria-label="Fecha" required min="${y}-01-01" max="${y}-12-31">
+        <select class="in w-auto" name="tipo" aria-label="Tipo de día">${Object.entries(TIPOS_DIA).map(([k, v]) => `<option value="${esc(k)}">${v}</option>`).join('')}</select>
         <select class="in w-auto" name="para" aria-label="Para quién">${OPCIONES_PARA.map(([k, v]) => `<option value="${esc(k)}">${v}</option>`).join('')}</select>
-        <input class="in flex1" name="desc" placeholder="Descripción (ej.: Asueto Día de Viedma)" required>
+        <input class="in flex1" name="desc" aria-label="Descripción" placeholder="Descripción (ej.: Asueto Día de Viedma)" required>
         <button class="btn primary">Agregar</button></form></div>`}
       ${dias.length ? `<table class="t"><thead><tr><th>Fecha</th><th>Día</th><th>Tipo</th><th>Para quién</th><th>Descripción</th><th></th></tr></thead><tbody>
         ${dias.map(c => `<tr><td class="num">${fmt(c.fecha)}</td><td>${DIAS[dow(c.fecha)]}</td><td><span class="chip ${esc(c.tipo === 'A' ? 'warn' : 'err')}">${TIPOS_DIA[c.tipo]}</span></td>
-          <td>${modoLectura ? esc((OPCIONES_PARA.find(o => o[0] === (c.para || '')) || OPCIONES_PARA[0])[1]) : `<select class="in w-auto" data-on="cal-para" data-id="${esc(c.id)}">${OPCIONES_PARA.map(([k, v]) => `<option value="${esc(k)}" ${(c.para || '') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`}</td><td>${esc(c.desc)}</td>
+          <td>${modoLectura ? esc((OPCIONES_PARA.find(o => o[0] === (c.para || '')) || OPCIONES_PARA[0])[1]) : `<select class="in w-auto" aria-label="Para quién" data-on="cal-para" data-id="${esc(c.id)}">${OPCIONES_PARA.map(([k, v]) => `<option value="${esc(k)}" ${(c.para || '') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`}</td><td>${esc(c.desc)}</td>
           <td>${modoLectura ? '' : `<button class="btn sm danger" data-act="cal-borrar" data-id="${esc(c.id)}">Quitar</button>`}</td></tr>`).join('')}</tbody></table>`
         : `<div class="vacio"><b>No hay feriados cargados para ${y}.</b>Agregalos arriba para que no se cuenten como días hábiles.</div>`}</section></div>`;
 }
@@ -2114,10 +2115,10 @@ function ajustesArticulos(ctx) {
     <p class="small muted">Los topes se controlan por agente y por año calendario. Si la normativa cambia, ajustalo acá: los cálculos se actualizan solos. <span class="chip warn">Revisar</span> marca valores que no figuraban en el cuadro resumen y conviene confirmar.</p>
     <div class="card card-b flush planilla-wrap"><table class="t"><thead><tr><th>Art.</th><th>Licencia (nombre corto y completo)</th><th>Cuenta</th><th class="num">Tope anual</th><th class="num">Máx. por mes</th><th class="num">Máx. por licencia</th><th>Trámites</th><th></th></tr></thead><tbody>
       ${arts.map(a => `<tr data-art="${esc(a.id)}">
-        <td class="art-cod"><input class="in" value="${esc(a.codigo)}" data-on="art-campo" data-campo="codigo" ${dis}></td>
-        <td class="art-nom"><input class="in" value="${esc(a.corto || '')}" data-on="art-campo" data-campo="corto" aria-label="Nombre corto" ${dis}><input class="in mt1" value="${esc(a.nombre)}" data-on="art-campo" data-campo="nombre" aria-label="Nombre completo" ${dis}>${a.tiempo && a.tiempo !== '—' ? `<div class="xs muted mt1">${esc(a.tiempo)}</div>` : ''}${a.revisar ? '<span class="chip warn">Revisar</span>' : ''}</td>
-        <td><select class="in" data-on="art-campo" data-campo="unidad" ${dis}><option value="habiles" ${a.unidad === 'habiles' ? 'selected' : ''}>Días hábiles</option><option value="corridos" ${a.unidad === 'corridos' ? 'selected' : ''}>Días corridos</option></select></td>
-        ${['topeAnual', 'topeMensual', 'maxPorLicencia'].map(k => `<td class="art-num"><input class="in num" inputmode="numeric" value="${esc(a[k] ?? '')}" placeholder="—" data-on="art-campo" data-campo="${esc(k)}" ${dis}></td>`).join('')}
+        <td class="art-cod"><input class="in" value="${esc(a.codigo)}" aria-label="Código del artículo" data-on="art-campo" data-campo="codigo" ${dis}></td>
+        <td class="art-nom"><input class="in" value="${esc(a.corto || '')}" aria-label="Nombre corto" data-on="art-campo" data-campo="corto" aria-label="Nombre corto" ${dis}><input class="in mt1" value="${esc(a.nombre)}" data-on="art-campo" data-campo="nombre" aria-label="Nombre completo" ${dis}>${a.tiempo && a.tiempo !== '—' ? `<div class="xs muted mt1">${esc(a.tiempo)}</div>` : ''}${a.revisar ? '<span class="chip warn">Revisar</span>' : ''}</td>
+        <td><select class="in" aria-label="Unidad" data-on="art-campo" data-campo="unidad" ${dis}><option value="habiles" ${a.unidad === 'habiles' ? 'selected' : ''}>Días hábiles</option><option value="corridos" ${a.unidad === 'corridos' ? 'selected' : ''}>Días corridos</option></select></td>
+        ${['topeAnual', 'topeMensual', 'maxPorLicencia'].map(k => `<td class="art-num"><input class="in num" inputmode="numeric" value="${esc(a[k] ?? '')}" placeholder="—" aria-label="${esc({ topeAnual: 'Tope anual', topeMensual: 'Tope mensual', maxPorLicencia: 'Máximo por licencia' }[k])}" data-on="art-campo" data-campo="${esc(k)}" ${dis}></td>`).join('')}
         <td class="small">${(a.tramites || []).map(k => esc(tramLabel(k))).join(', ') || '—'} ${modoLectura ? '' : `<button class="btn sm ghost" data-act="art-tramites" data-id="${esc(a.id)}">Editar</button>`}</td>
         <td>${modoLectura || enUso.has(a.id) ? '' : `<button class="iconbtn" title="Quitar artículo" data-act="art-borrar" data-id="${esc(a.id)}">${ico('x')}</button>`}</td></tr>`).join('')}
     </tbody></table></div></div>`;
@@ -2739,6 +2740,8 @@ const cambios = {
   'rep-art': el => { ui.rep.art = el.value; render(); },
   'ciclo': el => {
     const y = el.dataset.anio, k = el.dataset.campo, v = esISO(el.value) ? el.value : null;
+    const c = { ...(estado.config.ciclos?.[y] || {}), [k]: v };
+    if (c.inicio && c.fin && c.fin < c.inicio) { toast('El fin de clases no puede ser anterior al inicio.'); return render(); }
     mutar(e => { e.config.ciclos = { ...(e.config.ciclos || {}) }; e.config.ciclos[y] = { ...(e.config.ciclos[y] || {}), [k]: v }; }, { msg: 'Ciclo lectivo actualizado.' });
   },
   'cfg-feriados': el => mutar(e => { e.config.feriadosCuentanHabiles = el.checked; }, { msg: 'Cómputo actualizado.' }),
