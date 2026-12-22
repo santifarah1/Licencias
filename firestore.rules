@@ -34,31 +34,24 @@ service cloud.firestore {
       // Cada uno ve su propio perfil; el administrador ve todos.
       allow read: if (logueado() && request.auth.uid == uid) || esAdmin();
 
-      // Registro: la persona crea su propio perfil pidiendo "carga" o "consulta", sólo si puso
-      // bien el código de la escuela. Queda pendiente (sin acceso) hasta que el administrador la activa.
+      // Registro: la persona crea su propio perfil eligiendo "carga" o "consulta",
+      // y sólo si puso bien el código de la escuela. Sin el código no ve ni se conecta a nada.
       allow create: if logueado() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nombre', 'email', 'rol', 'activo', 'pendiente', 'verificado', 'codigo', 'creado'])
+        && request.resource.data.keys().hasOnly(['nombre', 'email', 'rol', 'activo', 'codigo', 'creado'])
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 80
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.rol in ['carga', 'consulta']
-        && request.resource.data.activo == false
-        && request.resource.data.pendiente == true
-        && request.resource.data.verificado == (request.auth.token.email_verified == true)
+        && request.resource.data.activo == true
         && request.resource.data.creado == request.time
         && codigoValido(request.resource.data.codigo);
 
-      // El administrador aprueba, cambia el tipo o da de baja. Cada uno puede cambiar sólo su nombre,
-      // y anotar que verificó el mail (el servidor lo comprueba con su cuenta, no con lo que diga la página).
+      // El administrador cambia el tipo o da de baja; cada uno puede cambiar sólo su nombre.
       allow update: if esAdmin()
         || (activo() && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre'])
             && request.resource.data.nombre is string
-            && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 80)
-        || (tienePerfil() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificado'])
-            && request.resource.data.verificado == true
-            && request.auth.token.email_verified == true);
+            && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 80);
 
       allow delete: if esAdmin();
     }

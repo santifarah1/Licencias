@@ -29,7 +29,7 @@ Con la nube activa, los datos se guardan en Firestore y no en el navegador ni en
 | Carga | El personal que carga | Cargar y editar agentes, licencias y notas |
 | Consulta | Directivos | Sólo mirar |
 
-Cada persona crea su cuenta (mail y contraseña, o Google), elige si carga o sólo consulta, y pone el **código de la escuela**. Sin el código correcto no se puede registrar, y aun con el código la cuenta queda **esperando aprobación**: no ve ningún dato hasta que el administrador la aprueba en Ajustes → Usuarios. Ahí también se ve si la persona confirmó su mail. Quien administra lo genera en Ajustes → Usuarios, y si se filtra, genera uno nuevo: las cuentas existentes siguen andando.
+Cada persona crea su cuenta (mail y contraseña, o Google), elige si carga o sólo consulta, y pone el **código de la escuela**. Sin el código correcto no se puede registrar ni ver nada. Quien administra lo genera en Ajustes → Usuarios, y si se filtra, genera uno nuevo: las cuentas existentes siguen andando.
 
 La seguridad la aplican las reglas del servidor (`firestore.rules`), no la página. Además de los permisos, las reglas exigen que cada registro tenga un id con formato normal (letras, números, `-` y `_`), igual al del documento, y como máximo 40 campos. Borrar del servidor sólo puede el administrador: el resto marca los registros como borrados.
 

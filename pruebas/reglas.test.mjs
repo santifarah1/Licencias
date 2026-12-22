@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 const como = (uid, email = `${uid}@x.com`, verificado = false) => env.authenticatedContext(uid, { email, email_verified: verificado }).firestore();
 const anonimo = () => env.unauthenticatedContext().firestore();
-const alta = (uid, extra = {}) => ({ nombre: 'Nueva', email: `${uid}@x.com`, rol: 'carga', activo: false, pendiente: true, verificado: false, codigo: CODIGO, creado: serverTimestamp(), ...extra });
+const alta = (uid, extra = {}) => ({ nombre: 'Nueva', email: `${uid}@x.com`, rol: 'carga', activo: true, codigo: CODIGO, creado: serverTimestamp(), ...extra });
 
 // ---------- Registro ----------
 test('registro con el código correcto, eligiendo carga o consulta', async () => {
@@ -48,24 +48,14 @@ test('registro con código incorrecto o sin código: rechazado', async () => {
 });
 test('nadie se puede registrar como admin ni ya dado de baja', async () => {
   await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { rol: 'admin' })));
-  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { activo: true })));
-  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { pendiente: false })));
+  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { activo: false })));
+  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { extra: 'x' })));
 });
-test('al registrarse queda pendiente: no ve ni carga datos hasta que el admin la aprueba', async () => {
-  await assertSucceeds(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1')));
+test('con el código entra solo y ve los datos; sin el código no ve ni se conecta', async () => {
+  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { codigo: 'ESRN-MAL-0000' })));
   await assertFails(getDoc(doc(como('n1'), 'datos/licencias/registros/l1')));
-  await assertFails(setDoc(doc(como('n1'), 'datos/licencias/registros/x1'), { id: 'x1', desde: '2026-11-21' }));
-  await assertFails(updateDoc(doc(como('n1'), 'usuarios/n1'), { activo: true, pendiente: false }));
-  await assertSucceeds(updateDoc(doc(como('santi'), 'usuarios/n1'), { activo: true, pendiente: false }));
+  await assertSucceeds(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1')));
   await assertSucceeds(getDoc(doc(como('n1'), 'datos/licencias/registros/l1')));
-});
-test('el mail verificado lo dice el servidor, no la página', async () => {
-  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { verificado: true })));
-  await assertSucceeds(setDoc(doc(como('n2', 'n2@x.com', true), 'usuarios/n2'), alta('n2', { verificado: true })));
-  await assertSucceeds(setDoc(doc(como('n3'), 'usuarios/n3'), alta('n3')));
-  await assertFails(updateDoc(doc(como('n3'), 'usuarios/n3'), { verificado: true }));
-  await assertSucceeds(updateDoc(doc(como('n3', 'n3@x.com', true), 'usuarios/n3'), { verificado: true }));
-  await assertFails(updateDoc(doc(como('n3', 'n3@x.com', true), 'usuarios/n3'), { verificado: true, rol: 'admin' }));
 });
 test('no se puede crear el perfil de otra persona ni con otro mail', async () => {
   await assertFails(setDoc(doc(como('n1'), 'usuarios/n2'), alta('n2')));
