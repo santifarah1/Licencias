@@ -52,7 +52,7 @@ Los datos están en el servidor, no en la compu. En la compu nueva se abre la ap
 
 ## Entra alguien nuevo o alguien se va
 
-- **Alguien nuevo**: pasale el link y el **código de la escuela** (lo ve el administrador en **Ajustes → Usuarios**). Al crear su cuenta elige si va a cargar o sólo a consultar. El administrador puede cambiarlo después.
+- **Alguien nuevo**: pasale el link y el **código de la escuela** (lo ve el administrador en **Ajustes → Usuarios**). Al crear su cuenta elige si va a cargar o sólo a consultar, y queda **esperando aprobación**: el administrador la aprueba en **Ajustes → Usuarios** (botón **Aprobar**) y puede cambiarle el tipo cuando quiera. Si figura "mail sin verificar", aprobala sólo si sabés que es esa persona.
 - **Alguien se va**: el administrador, en **Ajustes → Usuarios**, toca **Dar de baja**. Desde ese momento el servidor no le deja ver ni cargar nada, aunque tenga la sesión abierta, y la próxima vez que entre le dice que está dado de baja.
 - **El código se pasó a quien no tenía que tenerlo**: **Ajustes → Usuarios → Generar uno nuevo**. El viejo deja de servir para crear cuentas. Los que ya tienen cuenta siguen entrando.
 

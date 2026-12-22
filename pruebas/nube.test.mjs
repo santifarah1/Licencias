@@ -27,7 +27,7 @@ const salir = async (p, cual = 'salir') => {
   await p.waitForSelector('.ingreso', { timeout: 15000 });
 };
 
-test('Registro: con código equivocado no entra; con el código bien entra como consulta y no puede cargar', async () => {
+test('Registro: con código equivocado no entra; con el código bien queda esperando, el admin la aprueba y entra como consulta sin poder cargar', async () => {
   const ctx = await contexto(b);
   const p = await pagina(ctx, APP + '?emulador');
   await p.waitForSelector('.ingreso');
@@ -41,6 +41,21 @@ test('Registro: con código equivocado no entra; con el código bien entra como 
   // el mismo mail con el código bien (en minúsculas y con espacios: se acomoda solo)
   await p.fill('input[name=clave]', 'secreta1'); await p.fill('input[name=codigo]', ' esrn-prue-ba42 ');
   await p.click('form[data-form="ingreso-registro"] button');
+  // queda esperando aprobación: no ve los datos
+  await p.waitForFunction(() => Nube.estado === 'pendiente' && /esperando que la aprueben/.test(document.querySelector('.ingreso')?.textContent || ''), null, { timeout: 20000 });
+  assert.equal(await p.evaluate(() => NubeDatos.subs.length), 0, 'pendiente no debería conectarse a los datos');
+  // el admin la ve en Usuarios con el mail sin verificar y la aprueba
+  const ctxA = await contexto(b);
+  const A = await entrar(ctxA, 'santi@prueba.com');
+  await A.evaluate(() => { ui.ajustesTab = 'usuarios'; location.hash = '#ajustes'; render(); });
+  const fila = A.locator('tr', { hasText: 'Directora Prueba' });
+  await fila.waitFor({ timeout: 15000 });
+  assert.match(await fila.textContent(), /pidió acceso/); assert.match(await fila.textContent(), /mail sin verificar/);
+  await fila.locator('[data-act="usuario-activo"]').click();
+  await A.waitForSelector('.modal .btn.primary'); await A.click('.modal .btn.primary');
+  await esperar(A, () => Nube.usuarios.some(u => u.nombre === 'Directora Prueba' && u.activo && !u.pendiente));
+  await ctxA.close();
+  await p.click('[data-act="ingreso-reintentar"]');
   await p.waitForFunction(() => !document.querySelector('.ingreso') && NubeDatos.listo, null, { timeout: 20000 });
   assert.ok(!(await p.locator('#btn-nueva').isVisible()), 'consulta no debería ver "+ Licencia"');
   // aunque lo intente por debajo, el servidor no le deja escribir
