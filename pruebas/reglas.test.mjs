@@ -28,11 +28,11 @@ beforeEach(async () => {
     await setDoc(doc(db, 'usuarios/mama'), p('carga'));
     await setDoc(doc(db, 'usuarios/dire'), p('consulta'));
     await setDoc(doc(db, 'usuarios/ex'), p('carga', false));
-    await setDoc(doc(db, 'datos/licencias/registros/l1'), { desde: '2026-11-20' });
+    await setDoc(doc(db, 'datos/licencias/registros/l1'), { id: 'l1', desde: '2026-11-20' });
   });
 });
 
-const como = (uid, email = `${uid}@x.com`) => env.authenticatedContext(uid, { email }).firestore();
+const como = (uid, email = `${uid}@x.com`, verificado = false) => env.authenticatedContext(uid, { email, email_verified: verificado }).firestore();
 const anonimo = () => env.unauthenticatedContext().firestore();
 const alta = (uid, extra = {}) => ({ nombre: 'Nueva', email: `${uid}@x.com`, rol: 'carga', activo: true, codigo: CODIGO, creado: serverTimestamp(), ...extra });
 
@@ -49,6 +49,13 @@ test('registro con código incorrecto o sin código: rechazado', async () => {
 test('nadie se puede registrar como admin ni ya dado de baja', async () => {
   await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { rol: 'admin' })));
   await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { activo: false })));
+  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { extra: 'x' })));
+});
+test('con el código entra solo y ve los datos; sin el código no ve ni se conecta', async () => {
+  await assertFails(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1', { codigo: 'ESRN-MAL-0000' })));
+  await assertFails(getDoc(doc(como('n1'), 'datos/licencias/registros/l1')));
+  await assertSucceeds(setDoc(doc(como('n1'), 'usuarios/n1'), alta('n1')));
+  await assertSucceeds(getDoc(doc(como('n1'), 'datos/licencias/registros/l1')));
 });
 test('no se puede crear el perfil de otra persona ni con otro mail', async () => {
   await assertFails(setDoc(doc(como('n1'), 'usuarios/n2'), alta('n2')));
@@ -97,8 +104,24 @@ test('el admin cambia tipos, da de baja y borra perfiles', async () => {
 test('carga y admin leen y escriben datos', async () => {
   for (const u of ['mama', 'santi']) {
     await assertSucceeds(getDoc(doc(como(u), 'datos/licencias/registros/l1')));
-    await assertSucceeds(setDoc(doc(como(u), `datos/licencias/registros/${u}`), { desde: '2026-11-21' }));
+    await assertSucceeds(setDoc(doc(como(u), `datos/licencias/registros/${u}`), { id: u, desde: '2026-11-21' }));
   }
+  await assertSucceeds(setDoc(doc(como('mama'), 'datos/config/registros/general'), { version: 10, config: {}, meta: {} }));
+});
+test('los registros tienen que tener id normal, igual al del documento, y tamaño razonable', async () => {
+  const m = como('mama');
+  await assertFails(setDoc(doc(m, 'datos/licencias/registros/x1'), { id: 'otro', desde: '2026-11-21' }));
+  await assertFails(setDoc(doc(m, 'datos/licencias/registros/x1'), { desde: '2026-11-21' }));
+  await assertFails(setDoc(doc(m, 'datos/licencias/registros/a"><img src=x>'), { id: 'a"><img src=x>' }));
+  await assertFails(setDoc(doc(m, 'datos/otra/registros/x1'), { id: 'x1' }));
+  await assertFails(setDoc(doc(m, 'datos/config/registros/otro'), { version: 10 }));
+  const muchos = { id: 'x2' }; for (let i = 0; i < 45; i++) muchos['c' + i] = i;
+  await assertFails(setDoc(doc(m, 'datos/licencias/registros/x2'), muchos));
+});
+test('borrar del servidor: sólo el admin (carga marca borrado)', async () => {
+  await assertFails(deleteDoc(doc(como('mama'), 'datos/licencias/registros/l1')));
+  await assertSucceeds(updateDoc(doc(como('mama'), 'datos/licencias/registros/l1'), { borrado: true }));
+  await assertSucceeds(deleteDoc(doc(como('santi'), 'datos/licencias/registros/l1')));
 });
 test('consulta sólo lee datos', async () => {
   await assertSucceeds(getDoc(doc(como('dire'), 'datos/licencias/registros/l1')));

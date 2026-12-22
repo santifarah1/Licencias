@@ -29,9 +29,15 @@ Con la nube activa, los datos se guardan en Firestore y no en el navegador ni en
 | Carga | El personal que carga | Cargar y editar agentes, licencias y notas |
 | Consulta | Directivos | Sólo mirar |
 
-Cada persona crea su cuenta (mail y contraseña, o Google), elige si carga o sólo consulta, y pone el **código de la escuela**. Sin el código correcto no se puede registrar. Quien administra lo genera en Ajustes → Usuarios, y si se filtra, genera uno nuevo: las cuentas existentes siguen andando.
+Cada persona crea su cuenta (mail y contraseña, o Google), elige si carga o sólo consulta, y pone el **código de la escuela**. Sin el código correcto no se puede registrar ni ver nada. Quien administra lo genera en Ajustes → Usuarios, y si se filtra, genera uno nuevo: las cuentas existentes siguen andando.
 
-La seguridad la aplican las reglas del servidor (`firestore.rules`), no la página.
+La seguridad la aplican las reglas del servidor (`firestore.rules`), no la página. Además de los permisos, las reglas exigen que cada registro tenga un id con formato normal (letras, números, `-` y `_`), igual al del documento, y como máximo 40 campos. Borrar del servidor sólo puede el administrador: el resto marca los registros como borrados.
+
+### Protección contra código metido en los datos
+
+- Al cargar datos (del navegador, de una copia, del archivo o del servidor) se descartan los registros con ids o valores de lista raros (`sanearRegistro` en `index.html`).
+- La página tiene una **política de contenido**: el navegador sólo ejecuta el script de la app (por su huella) y el de Firebase. **Cada vez que se cambia el script hay que correr `npm run csp`**; si te olvidás, la prueba `pruebas/csp.test.mjs` falla.
+- Firebase Hosting manda además cabeceras que impiden meter la app dentro de otra página (`firebase.json`).
 
 ### Puesta en marcha (una sola vez)
 
@@ -87,6 +93,7 @@ GitHub corre todas las pruebas solo en cada PR (workflow `.github/workflows/prue
   - `pruebas/calculos.test.mjs`: cálculos y pantallas sin servidor (20° b, feriados por régimen, ciclo lectivo, datos viejos, importar y sumar copias, anchos en compu y celular).
   - `pruebas/nube.test.mjs`: la app con usuarios contra el emulador (registro con código, consulta sin permiso de cargar, datos compartidos al instante, sin internet, modo emergencia y sumar la copia).
   - `pruebas/reglas.test.mjs`: reglas de seguridad de Firestore.
+  - `pruebas/csp.test.mjs`: política de contenido y datos con código metido.
 - Sólo los cálculos, sin emulador: `npm run test:calculos`. Sólo las reglas: `npm run test:reglas`.
 - Si no tenés el navegador de las pruebas: `npx playwright install chromium`.
 - App con el emulador:
