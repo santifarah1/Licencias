@@ -18,7 +18,7 @@ Con la nube activa, los datos se guardan en Firestore y no en el navegador ni en
 - **Sin internet:** se sigue cargando, y se sube todo solo cuando vuelve la conexión. El indicador de arriba muestra "Sin conexión: se sube al volver".
 - **Base vacía:** la primera persona que entra con permiso de carga siembra los artículos y los feriados.
 - **Pasar datos desde una compu:** el administrador usa **Ajustes → Datos y respaldo → Importar copia** con el `.json` exportado. Reemplaza todo lo del servidor.
-- **Al salir:** se borra la copia local de los datos de esa compu, pensando en compus compartidas.
+- **Copia de emergencia en la compu:** sólo en las compus de quien carga (admin o carga), para seguir trabajando si se cae el servidor. Las cuentas de consulta (directivos) no guardan nada en la compu. "Salir y borrar esta compu" borra la copia; "Salir" a secas la deja.
 - **Copia diaria:** con Google Apps Script, en el Drive de la cuenta del proyecto. La instalación está en [`herramientas/copia-diaria/LEEME.md`](herramientas/copia-diaria/LEEME.md).
 
 ### Tipos de usuario
