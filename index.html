@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Política de contenido: el navegador sólo ejecuta el script de esta página (su huella) y el de Firebase.
      Si cambiás el script, corré `npm run csp` para actualizar la huella; la prueba csp.test.mjs avisa si te olvidaste. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Xnj7nwABGWZDegIxGYroNXuV16emDXRH22Tx4oOPPy8=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9099 http://127.0.0.1:8080 http://localhost:9099 http://localhost:8080; frame-src https://licencias-esrn.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/zZWiZ8UvxLlwuXePNryNBLr3vll3TJeuTHo7fqNTfI=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9099 http://127.0.0.1:8080 http://localhost:9099 http://localhost:8080; frame-src https://licencias-esrn.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Licencias ESRN Rural Virtual</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffffff'/%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='none' stroke='%23d8d4c8'/%3E%3Cg font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='14.5' text-anchor='middle' letter-spacing='-.6'%3E%3Ctext x='16' y='14.6' fill='%235e9b1c'%3EES%3C/text%3E%3Ctext x='16' y='28.4' fill='%233181d3'%3ERN%3C/text%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -3153,6 +3153,8 @@ const NubeDatos = {
    Si un día no anda el servidor, se puede seguir trabajando con ella (modo emergencia). */
 let copiaPendiente = null;
 function guardarCopiaEnCompu() {
+  // La copia de emergencia sólo queda en las compus de quien carga: en las de consulta (directivos) no se guarda nada
+  if (!puedeCargarNube()) { borrarCopiaDeConsulta(); return; }
   if (!NubeDatos.activos() || !NubeDatos.listo || copiaPendiente) return;
   copiaPendiente = setTimeout(() => {
     copiaPendiente = null;
@@ -3162,7 +3164,17 @@ function guardarCopiaEnCompu() {
   }, 20000);
 }
 function leerCopiaEnCompu() {
+  borrarCopiaDeConsulta();
   try { const c = JSON.parse(LS.getItem(COPIA_NUBE_KEY) || 'null'); return c && esEstadoValido(c.estado) ? c : null; } catch (e) { return null; }
+}
+/* Copias que dejaron versiones anteriores en compus de consulta: se borran (las de quien carga no se tocan) */
+function borrarCopiaDeConsulta() {
+  try {
+    const c = JSON.parse(LS.getItem(COPIA_NUBE_KEY) || 'null');
+    if (c && c.rol === 'consulta') LS.removeItem(COPIA_NUBE_KEY);
+    const i = JSON.parse(LS.getItem(EMERGENCIA_INFO_KEY) || 'null');
+    if (i && i.rol === 'consulta') { LS.removeItem(EMERGENCIA_INFO_KEY); LS.removeItem('licencias-personal-emergencia'); }
+  } catch (e) { /* datos ilegibles: se dejan como están */ }
 }
 function entrarEmergencia() {
   const c = leerCopiaEnCompu(); if (!c) return toast('No hay una copia guardada en esta compu.');
@@ -3336,7 +3348,7 @@ function abrirMenuUsuario() {
   const m = abrirModal(`<div class="modal-h"><div><h2>${esc(p.nombre)}</h2><div class="modal-sub">${esc(Nube.usuario.email)}</div></div><span class="spacer"></span><button class="iconbtn" data-x="no" aria-label="Cerrar">${ico('x')}</button></div>
     <div class="modal-b"><div class="row"><span class="muted">Tipo de usuario:</span><span class="chip">${esc(ROLES[p.rol] || p.rol)}</span></div>
       ${p.rol === 'consulta' ? '<p class="small muted">Podés ver todo, pero no modificar. Si necesitás cargar licencias, pedíselo a quien administra la app.</p>' : ''}
-      <p class="xs muted">Esta compu guarda una copia de los datos por si algún día no anda el servidor. Si es una compu compartida, usá "Salir y borrar esta compu".</p></div>
+      ${p.rol === 'consulta' ? '<p class="xs muted">Esta compu no guarda copia de los datos: al salir no queda nada.</p>' : '<p class="xs muted">Esta compu guarda una copia de los datos por si algún día no anda el servidor. Si es una compu compartida, usá "Salir y borrar esta compu".</p>'}</div>
     <div class="modal-f"><button class="btn sm" data-x="salir-borrar">Salir y borrar esta compu</button><span class="spacer"></span><button class="btn" data-x="no">Cerrar</button><button class="btn danger" data-x="salir">Salir</button></div>`, { chico: true });
   m.querySelectorAll('[data-x=no]').forEach(b => { b.onclick = () => cerrarModal(); });
   m.querySelector('[data-x=salir]').onclick = async () => { cerrarModal(); ingreso.campos = {}; ingreso.tab = 'entrar'; await Nube.salir(); };
