@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Política de contenido: el navegador sólo ejecuta el script de esta página (su huella) y el de Firebase.
      Si cambiás el script, corré `npm run csp` para actualizar la huella; la prueba csp.test.mjs avisa si te olvidaste. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-gQ07QsXcArDWiEuqJJ5L10wq93HTogmirZk0QH8vYSg=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9099 http://127.0.0.1:8080 http://localhost:9099 http://localhost:8080; frame-src https://licencias-esrn.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-x+QKQz0Eq8DtywHkLEmhhCv5eQZNQ3VoCpRAaf6zSX8=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9099 http://127.0.0.1:8080 http://localhost:9099 http://localhost:8080; frame-src https://licencias-esrn.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Licencias ESRN Rural Virtual</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffffff'/%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='none' stroke='%23d8d4c8'/%3E%3Cg font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='14.5' text-anchor='middle' letter-spacing='-.6'%3E%3Ctext x='16' y='14.6' fill='%235e9b1c'%3EES%3C/text%3E%3Ctext x='16' y='28.4' fill='%233181d3'%3ERN%3C/text%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -3223,7 +3223,8 @@ function mensajeNube(e) {
     'auth/missing-email': 'Escribí tu mail.',
     'auth/missing-password': 'Escribí tu contraseña.',
     'auth/email-already-in-use': 'Ya hay una cuenta con ese mail. Ingresá con tu contraseña (o tocá "Olvidé mi contraseña").',
-    'auth/weak-password': 'La contraseña tiene que tener al menos 6 caracteres.',
+    'auth/weak-password': 'La contraseña tiene que tener al menos 8 caracteres.',
+    'auth/password-does-not-meet-requirements': 'La contraseña tiene que tener al menos 8 caracteres.',
     'auth/too-many-requests': 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
     'auth/network-request-failed': 'No hay conexión a internet. Revisá la conexión y probá de nuevo.',
     'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para este sitio.',
@@ -3286,7 +3287,7 @@ function vistaIngreso() {
       <form class="stack" data-form="ingreso-registro">
         <label class="f">Nombre y apellido<input class="in" name="nombre" value="${v('nombre')}" autocomplete="name" required autofocus></label>
         <label class="f">Mail<input class="in" type="email" name="email" value="${v('email')}" autocomplete="email" required></label>
-        <label class="f">Contraseña<span class="hint">Al menos 6 caracteres.</span><input class="in" type="password" name="clave" autocomplete="new-password" minlength="6" required></label>
+        <label class="f">Contraseña<span class="hint">Al menos 8 caracteres.</span><input class="in" type="password" name="clave" autocomplete="new-password" minlength="8" required></label>
         ${rolElegir}${codigo}${err}
         <button class="btn primary w-full" ${dis}>Crear cuenta</button>
       </form>
